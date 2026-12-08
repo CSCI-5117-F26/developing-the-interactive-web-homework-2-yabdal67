@@ -1,2 +1,12 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+	import { authClient } from '#lib/auth-client.ts';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	async function signOut() {
+		await authClient.signOut();
+		goto(resolve('/'));
+	}
+</script>
+
+<h1>To-dos Page</h1>
+<button onclick={signOut}> Sing out </button>
