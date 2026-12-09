@@ -9,7 +9,12 @@ export async function load({ params, locals }) {
         redirect(303, '/');
     }
     const t = await findTodo(params.id, locals.user.id)
-    return { todo: { id: t._id.toString(), txt: t.txt as string, done: t.done as boolean } };
+    const catDocs = await db.collection("categories").find({ userId: locals.user.id }).toArray();
+    const cats = catDocs.map((c) => c.name as string);
+    return {
+        todo: { id: t._id.toString(), txt: t.txt as string, done: t.done as boolean, category: (t.category as string) ?? '' },
+        cats: cats
+    };
 }
 export const actions = {
     //save edits
@@ -45,6 +50,21 @@ export const actions = {
                 userId: locals.user.id
             }, { $set: { done: true } }
         );
+    },
+    //change category
+    setCat: async ({ params, request, locals }) => {
+        if (!locals.user) {
+            redirect(303, '/');
+        }
+        await findTodo(params.id, locals.user.id)
+        const Data = await request.formData();
+        const name = String(Data.get('category'));
+        await todos.updateOne(
+            {
+                _id: new ObjectId(params.id),
+                userId: locals.user.id
+            }, { $set: { category: name } });
+        return { saved: true };
     }
 }
 async function findTodo(id, userId) {

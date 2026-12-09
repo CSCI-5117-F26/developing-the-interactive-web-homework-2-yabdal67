@@ -11,7 +11,9 @@ export async function load({ locals }) {
     const items = await todos.find({ userId: locals.user.id, done: false }).sort({ createdAt: -1 }).toArray();
     //stringify objectid
     const todoList = items.map((t) => ({ id: t._id.toString(), txt: t.txt as string }));
-    return { todos: todoList };
+    const catDocs = await db.collection('categories').find({ userId: locals.user.id }).toArray();
+    const cats = catDocs.map((c) => c.name as string);
+    return { todos: todoList, cats: cats };
 }
 
 export const actions = {
@@ -51,6 +53,55 @@ export const actions = {
                 _id: new ObjectId(id),
                 userId: locals.user.id
             }, { $set: { done: true } }
+        );
+    },
+    //add category
+    addCat: async ({ request, locals }) => {
+        if (!locals.user) {
+            redirect(303, '/');
+        }
+        const Data = await request.formData();
+        const name = String(Data.get('name') ?? '').trim();
+        //validate on serv
+        if (!name) {
+            return fail(400, { error: ' Cannot be empty, please fill up all the fields' });
+        }
+        const exists = await db.collection('categories').findOne(
+            {
+                userId: locals.user.id,
+                name: name
+            }
+        );
+        if (exists) {
+            return fail(400, { error: ' Category Exists' });
+        }
+        await db.collection('categories').insertOne(
+            {
+                userId: locals.user.id,
+                name: name
+            }
+        );
+    },
+    //del category
+    delCat: async ({ request, locals }) => {
+        if (!locals.user) {
+            redirect(303, '/');
+        }
+        const Data = await request.formData();
+        const name = String(Data.get('name'));
+
+        await db.collection('categories').deleteOne(
+            {
+                userId: locals.user.id,
+                name: name
+            }
+        );
+
+        await todos.updateMany(
+            {
+                userId: locals.user.id,
+                category: name
+            }, { $unset: { category: '' } }
         );
     }
 }

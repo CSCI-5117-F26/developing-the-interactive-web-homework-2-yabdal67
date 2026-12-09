@@ -20,6 +20,16 @@
 	</form>
 {/if}
 
+<form action="?/setCat" method="post">
+	<select name="category" value={data.todo.category}>
+		<option value="">none</option>
+		{#each data.cats as c (c)}
+			<option value={c}>{c}</option>
+		{/each}
+	</select>
+	<button class="pure-button"> Change category</button>
+</form>
+
 <a href={resolve('/todos')}>Back to TODOs</a>
 
 <style>
