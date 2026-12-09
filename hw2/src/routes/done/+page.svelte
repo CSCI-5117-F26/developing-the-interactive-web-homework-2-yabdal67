@@ -1,2 +1,29 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	let { data, form } = $props();
+</script>
+
+<h1>Done Page</h1>
+
+{#if data.todos.length === 0}
+	<p>Nothing done yet</p>
+{:else}
+	<ul class="list">
+		{#each data.todos as todo (todo.id)}
+			<li>
+				<a class="preview" href={resolve('/todo/[id]', { id: todo.id })}>{todo.txt}</a>
+			</li>
+		{/each}
+	</ul>
+{/if}
+<a href={resolve('/todos')}>Back to TODOs</a>
+
+<style>
+	.preview {
+		display: block;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		text-decoration: line-through;
+	}
+</style>

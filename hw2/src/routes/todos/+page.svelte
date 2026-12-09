@@ -21,9 +21,22 @@
 					<input type="hidden" name="id" value={todo.id} />
 					<button class="pure-button">DONE!</button>
 				</form>
-				<a href={resolve('/todo/[id]', { id: todo.id })}>{todo.txt}</a>
+				<a class="preview" href={resolve('/todo/[id]', { id: todo.id })}>{todo.txt}</a>
 			</li>
 		{/each}
 	</ul>
 {/if}
 <a href={resolve('/done')}>DONE</a>
+
+<style>
+	.preview {
+		min-width: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	li {
+		display: flex;
+		align-items: center;
+	}
+</style>
