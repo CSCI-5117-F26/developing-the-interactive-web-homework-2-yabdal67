@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 	import { authClient } from '#lib/auth-client.ts';
@@ -16,11 +17,21 @@
 </svelte:head>
 
 {#if data.user}
-	<nav class="nav">
-		<a href={resolve('/todos')}>To-dos</a>
-		<a href={resolve('/done')}>Done</a>
-		<button class="pure-button" onclick={signOut}>Log Out</button>
-	</nav>
+	<div class="home-menu pure-menu pure-menu-horizontal">
+		<a href={resolve('/todos')} class="pure-menu-heading">THE TODO APP</a>
+		<ul class="pure-menu-list">
+			<li class="pure-menu-item">
+				<a href={resolve('/todos')} class="pure-menu-link">To-dos</a>
+			</li>
+			<li class="pure-menu-item">
+				<a href={resolve('/done')} class="pure-menu-link">Done</a>
+			</li>
+			<li class="pure-menu-item">
+				<button class="pure-button" onclick={signOut}>Log Out</button>
+			</li>
+		</ul>
+	</div>
 {/if}
-
-{@render children()}
+<main class="content">
+	{@render children()}
+</main>
